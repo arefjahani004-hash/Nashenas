@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشاهده پیام‌ها - چت ناشناس</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📨 پیام‌های دریافتی</h1>
+        
+        <div class="password-section">
+            <input type="password" id="passwordInput" placeholder="رمز ورود را وارد کن">
+            <button id="viewBtn">مشاهده پیام‌ها</button>
+            <p id="passwordStatus"></p>
+        </div>
+
+        <div id="messagesContainer" class="hidden">
+            <h2>تمام پیام‌ها:</h2>
+            <div id="messagesList"></div>
+            <button id="clearBtn" class="danger">پاک کردن همه پیام‌ها</button>
+            <a href="index.html" class="back-link">بازگشت به صفحه اصلی</a>
+        </div>
+    </div>
+
+    <script>
+        const correctPassword = "1330"; // رمز پیش‌فرض
+        
+        document.getElementById('viewBtn').addEventListener('click', function() {
+            const enteredPassword = document.getElementById('passwordInput').value;
+            const statusEl = document.getElementById('passwordStatus');
+            const messagesContainer = document.getElementById('messagesContainer');
+            
+            if (enteredPassword === correctPassword) {
+                statusEl.textContent = "رمز صحیح است!";
+                statusEl.style.color = "green";
+                messagesContainer.classList.remove('hidden');
+                loadMessages();
+            } else {
+                statusEl.textContent = "رمز اشتباه است!";
+                statusEl.style.color = "red";
+                messagesContainer.classList.add('hidden');
+            }
+        });
+
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('anonymousMessages')) || [];
+            const messagesList = document.getElementById('messagesList');
+            
+            if (messages.length === 0) {
+                messagesList.innerHTML = "<p class='empty'>هنوز هیچ پیامی دریافت نشده.</p>";
+                return;
+            }
+
+            let html = "";
+            messages.forEach((msg, index) => {
+                html += `
+                    <div class="message-card">
+                        <p><strong>پیام ${index + 1}:</strong> ${msg.text}</p>
+                        <small>زمان: ${msg.time}</small>
+                    </div>
+                `;
+            });
+            messagesList.innerHTML = html;
+        }
+
+        // پاک کردن همه پیام‌ها
+        document.getElementById('clearBtn')?.addEventListener('click', function() {
+            if (confirm("مطمئنی می‌خوای همه پیام‌ها رو پاک کنی؟")) {
+                localStorage.removeItem('anonymousMessages');
+                loadMessages();
+                alert("همه پیام‌ها پاک شدند!");
+            }
+        });
+    </script>
+</body>
+</html>

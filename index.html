@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چت ناشناس - ارسال پیام</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>چت ناشناس 🤫</h1>
+        <p class="subtitle">پیامت رو اینجا بنویس. هیچ‌کس نمی‌دونه تو کی هستی!</p>
+        
+        <div class="message-box">
+            <textarea id="messageInput" placeholder="شماره خود را وارد کنید..."></textarea>
+            <button id="sendBtn">تایید کردن شماره</button>
+            <p id="status"></p>
+        </div>
+
+        <div class="admin-link">
+            <p>برای مشاهده پیام‌ها <a href="admin.html">اینجا کلیک کن</a> (نیاز به رمز داره)</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('sendBtn').addEventListener('click', function() {
+            const message = document.getElementById('messageInput').value.trim();
+            const statusEl = document.getElementById('status');
+            
+            if (!message) {
+                statusEl.textContent = "لطفا شماره خودتون رو وارد کنید!";
+                statusEl.style.color = "red";
+                return;
+            }
+
+            // ذخیره پیام در localStorage
+            let messages = JSON.parse(localStorage.getItem('anonymousMessages')) || [];
+            messages.push({
+                text: message,
+                time: new Date().toLocaleString('fa-IR')
+            });
+            localStorage.setItem('anonymousMessages', JSON.stringify(messages));
+
+            // پیام موفقیت
+            statusEl.textContent = "پیام تو با موفقیت ارسال شد! 🎉";
+            statusEl.style.color = "green";
+            document.getElementById('messageInput').value = "";
+
+            // پاک کردن پیام موفقیت بعد از ۳ ثانیه
+            setTimeout(() => {
+                statusEl.textContent = "";
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
